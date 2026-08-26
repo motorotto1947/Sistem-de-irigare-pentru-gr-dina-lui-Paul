@@ -1,0 +1,49 @@
+flowchart TB
+ subgraph Carcasa_Electronica["Panou Comandă Central"]
+        MCP1["MCP23017 nr.1<br>adrs 0x20"]
+        MCP2["MCP23017 nr.2<br>adrs 0x21"]
+        MCP3["MCP23017 nr.3<br>adrs 0x22"]
+        MR1["Modul 16 Relee 5V<br>eMAG"]
+        MR2["Modul 16 relee 5V<br>"]
+        MR3["Modul 16 relee 5V"]
+        PROT["36x Varistoare S10K30<br>Protecție Contacte"]
+  end
+ subgraph Camin_Cimp["Gradina lui Paul"]
+        EV1_16["Electrovalve Irritrol 1-16<br>24V AC"]
+        EV17_32["Electrovalve Irritrol 17-32<br>24V AC"]
+        EV33_36["Electrovalve Irritrol 33-36<br>24V AC"]
+  end
+    PC["Sursa"] -- Alimentare principala USB --> Pico["Raspberry Pi Pico<br>"]
+    Pico -- "VBUS: ---&gt; 5V at MCP" --> MCP1 & MCP2 & MCP3
+    Pico -- "VBUS: ---&gt; 5V at bobine" --> MR1 & MR2 & MR3
+    Pico -- "Magistrala I2C (3.3V)" --> MCP1 & MCP2 & MCP3
+    MCP1 -- "---&gt; 5V" --> MR1
+    MCP2 -- "---&gt; 5V" --> MR2
+    MCP3 -- "4 de semnal ---&gt; 5V" --> MR3
+    MR1 --- PROT
+    MR2 --- PROT
+    MR3 --- PROT
+    PROT -- Absorbe scânteile electrice la oprirea valvelor --> MR1 & MR2 & MR3
+    Transfo["Transformator Priza<br>24V AC - 3A / 72W"] -- "AC 1 --- COM" --> MR1 & MR3 & MR2
+    Transfo -- AC 2 tras direct în teren (comun) --> EV1_16 & EV17_32 & EV33_36
+    MR1 -- 16 fire de faza: Pleacă din NO când releele fac click --> EV1_16
+    MR2 -- 16 fire de faza: Pleacă din NO când releele fac click --> EV17_32
+    MR3 -- 4 fire de faza: Pleacă din NO când releele fac click --> EV33_36
+
+     MCP1:::logic
+     MCP2:::logic
+     MCP3:::logic
+     MR1:::putere
+     MR2:::putere
+     MR3:::putere
+     PROT:::putere
+     EV1_16:::valve
+     EV17_32:::valve
+     EV33_36:::valve
+     PC:::sursa
+     Pico:::logic
+     Transfo:::sursa
+    classDef sursa fill:#e49c9c,stroke:#333,stroke-width:2px
+    classDef logic fill:#d5bfb4,stroke:#333,stroke-width:2px
+    classDef putere fill:#f5debc,stroke:#333,stroke-width:2px
+    classDef valve fill:#9dae33,stroke:#333,stroke-width:2px
